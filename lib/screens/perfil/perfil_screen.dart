@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../data/mock_data.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/dashboard_provider.dart';
 
 class PerfilScreen extends StatelessWidget {
   const PerfilScreen({super.key});
@@ -9,8 +10,17 @@ class PerfilScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final usuario = MockData.usuario;
+    final alumno = context.watch<AuthProvider>().alumno;
+    final dashboard = context.watch<DashboardProvider>();
     final themeProvider = context.watch<ThemeProvider>();
+
+    final nombre = alumno?.nombre ?? '';
+    final apellidos = alumno?.apellidos ?? '';
+    final email = alumno?.email ?? '';
+    final telefono = alumno?.telefono ?? 'No disponible';
+    final iniciales = (nombre.isNotEmpty ? nombre[0] : '') +
+        (apellidos.isNotEmpty ? apellidos[0] : '');
+    final cursosTxt = dashboard.cursos.map((c) => c.nombre).join(' · ');
 
     return Scaffold(
       body: CustomScrollView(
@@ -38,7 +48,7 @@ class PerfilScreen extends StatelessWidget {
                         radius: 44,
                         backgroundColor: Colors.white24,
                         child: Text(
-                          usuario.nombre[0] + usuario.apellidos[0],
+                          iniciales.isNotEmpty ? iniciales : '?',
                           style: const TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
@@ -48,14 +58,14 @@ class PerfilScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        usuario.nombreCompleto,
+                        '$nombre $apellidos',
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
-                        usuario.email,
+                        email,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: Colors.white70,
                         ),
@@ -80,27 +90,27 @@ class PerfilScreen extends StatelessWidget {
                       _InfoTile(
                         icono: Icons.person_outline_rounded,
                         label: 'Nombre completo',
-                        valor: usuario.nombreCompleto,
+                        valor: '$nombre $apellidos',
                       ),
                       const Divider(height: 1, indent: 56),
                       _InfoTile(
                         icono: Icons.email_outlined,
                         label: 'Correo electrónico',
-                        valor: usuario.email,
+                        valor: email,
                       ),
                       const Divider(height: 1, indent: 56),
                       _InfoTile(
                         icono: Icons.phone_outlined,
                         label: 'Teléfono',
-                        valor: usuario.telefono,
+                        valor: telefono,
                       ),
                       const Divider(height: 1, indent: 56),
                       _InfoTile(
                         icono: Icons.school_outlined,
                         label: 'Cursos',
-                        valor: MockData.cursosDelAlumno
-                            .map((c) => c.nombre)
-                            .join(' · '),
+                        valor: cursosTxt.isNotEmpty
+                            ? cursosTxt
+                            : 'Sin cursos asignados',
                       ),
                     ],
                   ),
@@ -137,15 +147,6 @@ class PerfilScreen extends StatelessWidget {
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () {},
                       ),
-                      const Divider(height: 1, indent: 56),
-                      ListTile(
-                        leading: const Icon(Icons.lock_outline_rounded,
-                            color: Color(0xFF4F46E5)),
-                        title: const Text('Cambiar contraseña',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () {},
-                      ),
                     ],
                   ),
                 ),
@@ -156,8 +157,9 @@ class PerfilScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context)
-                        .popUntil((route) => route.isFirst),
+                    onPressed: () async {
+                      await context.read<AuthProvider>().logout();
+                    },
                     icon: const Icon(Icons.logout_rounded,
                         color: Color(0xFFEF4444)),
                     label: const Text(
@@ -208,11 +210,10 @@ class _InfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ListTile(
-      leading:
-          Icon(icono, color: const Color(0xFF4F46E5), size: 22),
+      leading: Icon(icono, color: const Color(0xFF4F46E5), size: 22),
       title: Text(label,
           style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.6))),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
       subtitle: Text(valor,
           style: theme.textTheme.bodyMedium
               ?.copyWith(fontWeight: FontWeight.w600)),

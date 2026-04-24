@@ -1,15 +1,27 @@
 class Curso {
-  final String id;
+  final String name; // PK Frappe
   final String nombre;
-  final String descripcion;
+  final String? descripcion;
   final String periodo;
-  final int totalAsignaturas;
 
   const Curso({
-    required this.id,
+    required this.name,
     required this.nombre,
-    required this.descripcion,
+    this.descripcion,
     required this.periodo,
-    required this.totalAsignaturas,
   });
+
+  // ── JSON ─────────────────────────────────────────────────────────────────
+  factory Curso.fromJson(Map<String, dynamic> json) => Curso(
+        name: json['name'] as String,
+        nombre: json['nombre'] as String,
+        descripcion: json['descripcion'] as String?,
+        periodo: json['periodo'] as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'nombre': nombre,
+        if (descripcion != null) 'descripcion': descripcion,
+        'periodo': periodo,
+      };
 }

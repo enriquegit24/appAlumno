@@ -1,39 +1,29 @@
 import 'package:flutter/material.dart';
 
-enum TipoAviso { info, advertencia, entrega, examen }
-
 class Aviso {
-  final String id;
-  final String titulo;
+  final String name; // PK Frappe
+  final String titulo;  // campo "aviso" en Frappe
   final String cuerpo;
-  final DateTime fecha;
-  final TipoAviso tipo;
-  final bool leido;
 
   const Aviso({
-    required this.id,
+    required this.name,
     required this.titulo,
     required this.cuerpo,
-    required this.fecha,
-    required this.tipo,
-    this.leido = false,
   });
 
-  Color get color {
-    switch (tipo) {
-      case TipoAviso.info:       return const Color(0xFF06B6D4);
-      case TipoAviso.advertencia:return const Color(0xFFF59E0B);
-      case TipoAviso.entrega:    return const Color(0xFF4F46E5);
-      case TipoAviso.examen:     return const Color(0xFFEF4444);
-    }
-  }
+  // ── JSON ─────────────────────────────────────────────────────────────────
+  factory Aviso.fromJson(Map<String, dynamic> json) => Aviso(
+        name: json['name'] as String,
+        titulo: json['aviso'] as String,
+        cuerpo: json['cuerpo'] as String? ?? '',
+      );
 
-  IconData get icono {
-    switch (tipo) {
-      case TipoAviso.info:       return Icons.info_outline_rounded;
-      case TipoAviso.advertencia:return Icons.warning_amber_rounded;
-      case TipoAviso.entrega:    return Icons.upload_file_rounded;
-      case TipoAviso.examen:     return Icons.quiz_rounded;
-    }
-  }
+  Map<String, dynamic> toJson() => {
+        'aviso': titulo,
+        'cuerpo': cuerpo,
+      };
+
+  // ── UI helpers ────────────────────────────────────────────────────────────
+  Color get color => const Color(0xFF06B6D4);
+  IconData get icono => Icons.info_outline_rounded;
 }

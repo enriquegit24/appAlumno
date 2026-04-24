@@ -56,7 +56,7 @@ class _AsignaturaDetailScreenState extends State<AsignaturaDetailScreen>
                       children: [
                         Row(
                           children: [
-                            Icon(a.icono,
+                            const Icon(Icons.book_rounded,
                                 color: Colors.white, size: 32),
                             const SizedBox(width: 12),
                             Expanded(
@@ -76,32 +76,6 @@ class _AsignaturaDetailScreenState extends State<AsignaturaDetailScreen>
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.white70,
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        // Barra de progreso
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: a.progreso,
-                                  backgroundColor: Colors.white24,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation(
-                                          Colors.white),
-                                  minHeight: 6,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              '${(a.progreso * 100).round()}%',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700),
-                            ),
-                          ],
                         ),
                       ],
                     ),

@@ -24,22 +24,22 @@ class AsignaturaCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              // Icono de la asignatura
+              // Icono genérico usando la inicial y el color
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: asignatura.color.withOpacity(0.15),
+                  color: asignatura.color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  asignatura.icono,
+                  Icons.book_rounded,
                   color: asignatura.color,
                   size: 26,
                 ),
               ),
               const SizedBox(width: 14),
-              // Nombre, profesor y progreso
+              // Nombre y profesor
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,34 +56,14 @@ class AsignaturaCard extends StatelessWidget {
                     Text(
                       asignatura.profesor,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.6),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Barra de progreso
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: asignatura.progreso,
-                        backgroundColor:
-                            asignatura.color.withOpacity(0.15),
-                        valueColor:
-                            AlwaysStoppedAnimation(asignatura.color),
-                        minHeight: 6,
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              // Porcentaje
-              Text(
-                '${(asignatura.progreso * 100).round()}%',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: asignatura.color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Icon(Icons.chevron_right_rounded,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
             ],
           ),
         ),

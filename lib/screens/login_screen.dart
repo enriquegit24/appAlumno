@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'main_shell.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -39,12 +40,24 @@ class _LoginScreenState extends State<LoginScreen>
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
+
+    final auth = context.read<AuthProvider>();
+    await auth.login(_userCtrl.text.trim(), _passCtrl.text);
+
     if (!mounted) return;
     setState(() => _loading = false);
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainShell()),
-    );
+
+    // Si hubo error, mostramos snackbar. La navegación exitosa la maneja
+    // main.dart automáticamente al cambiar auth.isLoggedIn.
+    if (auth.status == AuthStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage ?? 'Error al iniciar sesión'),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override

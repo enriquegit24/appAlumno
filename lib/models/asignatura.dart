@@ -1,25 +1,44 @@
 import 'package:flutter/material.dart';
 
 class Asignatura {
-  final String id;
-  final String cursoId;  // curso al que pertenece
+  final String name; // PK Frappe
   final String nombre;
+  final String curso; // Link → Curso
   final String profesor;
-  final double progreso;   // 0.0 – 1.0
-  final Color color;
-  final IconData icono;
-  final int materialesCount;
-  final int tareasCount;
+  final String? colorHex; // campo color de Frappe (ej: "#4F46E5")
 
   const Asignatura({
-    required this.id,
-    required this.cursoId,
+    required this.name,
     required this.nombre,
+    required this.curso,
     required this.profesor,
-    required this.progreso,
-    required this.color,
-    required this.icono,
-    required this.materialesCount,
-    required this.tareasCount,
+    this.colorHex,
   });
+
+  /// Color Flutter derivado del campo color de Frappe.
+  Color get color {
+    if (colorHex != null && colorHex!.isNotEmpty) {
+      try {
+        final hex = colorHex!.replaceFirst('#', '');
+        return Color(int.parse('FF$hex', radix: 16));
+      } catch (_) {}
+    }
+    return const Color(0xFF4F46E5); // indigo por defecto
+  }
+
+  // ── JSON ─────────────────────────────────────────────────────────────────
+  factory Asignatura.fromJson(Map<String, dynamic> json) => Asignatura(
+        name: json['name'] as String,
+        nombre: json['nombre'] as String,
+        curso: json['curso'] as String,
+        profesor: json['profesor'] as String,
+        colorHex: json['color'] as String?,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'nombre': nombre,
+        'curso': curso,
+        'profesor': profesor,
+        if (colorHex != null) 'color': colorHex,
+      };
 }
