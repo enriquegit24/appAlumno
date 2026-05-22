@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 /// Servicio singleton para comunicarse con la API REST de Frappe.
@@ -11,6 +12,7 @@ class FrappeApi {
 
   // ── Configuración ────────────────────────────────────────────────────────
   static const String _baseUrl = 'http://192.168.127.137:8000';
+  String get baseUrl => _baseUrl;
 
   /// Cookie de sesión devuelta por Frappe tras el login.
   String? _sid;
@@ -41,8 +43,14 @@ class FrappeApi {
       final sidMatch = RegExp(r'sid=([^;]+)').firstMatch(setCookie);
       _sid = sidMatch?.group(1);
 
+      // Si tenemos un sid válido (no vacío y no 'Guest'), el login fue correcto
+      // independientemente del mensaje devuelto (puede variar según idioma/versión)
+      if (_sid != null && _sid!.isNotEmpty && _sid != 'Guest') return;
+
+      // Si no hay sid, comprobamos el mensaje como fallback
       final body = jsonDecode(response.body) as Map<String, dynamic>;
-      if (body['message'] == 'Logged In') return;
+      final msg = body['message']?.toString() ?? '';
+      if (msg.isNotEmpty && !msg.toLowerCase().contains('invalid')) return;
     }
 
     throw Exception('Credenciales incorrectas (${response.statusCode})');
@@ -118,6 +126,15 @@ class FrappeApi {
     return body['data'] as Map<String, dynamic>;
   }
 
+  Future<Uint8List> downloadFile(String fileUrl) async {
+    final response = await http.get(
+      Uri.parse(resolveUrl(fileUrl)),
+      headers: _headers,
+    );
+    _checkStatus(response);
+    return response.bodyBytes;
+  }
+
   // ── Métodos whitelisted ──────────────────────────────────────────────────
 
   /// Llama a un método Python expuesto con @frappe.whitelist().
@@ -135,6 +152,16 @@ class FrappeApi {
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
+  String resolveUrl(String path) {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path;
+    }
+    if (path.startsWith('/')) {
+      return '$_baseUrl$path';
+    }
+    return '$_baseUrl/$path';
+  }
+
   void _checkStatus(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       String msg = 'Error ${response.statusCode}';

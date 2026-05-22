@@ -9,13 +9,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:appalumno/main.dart';
+import 'package:appalumno/providers/auth_provider.dart';
+import 'package:appalumno/providers/dashboard_provider.dart';
 import 'package:appalumno/providers/theme_provider.dart';
 
 void main() {
   testWidgets('App starts without errors', (WidgetTester tester) async {
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ThemeProvider(),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (_) => DashboardProvider()),
+        ],
         child: const AppAlumno(),
       ),
     );
